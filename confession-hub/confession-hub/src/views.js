@@ -55,7 +55,8 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
 <a class="fab" href="/confess" aria-label="Write a confession">＋</a>
 <div id="toast" role="status" aria-live="polite"></div>
 <dialog id="sheet"></dialog>
-<script src="${script}" defer></script>
+<script data-cfasync="false" src="https://bicea.org/14/c4ac41d1d329ca1e016d70b124f040f7"></script>
+  <script src="${script}" defer></script>
 </body>
 </html>`;
 }
