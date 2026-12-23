@@ -86,10 +86,10 @@ function submit(req, res, data, kind, confessionId) {
   const { blocked, flags, crisis } = screen(body);
   if (blocked) return json(req, res, 422, { error: `This looks like it contains ${blocked}. Please edit it and try again.`, crisis });
   if (isComment) {
-    db.prepare('INSERT INTO comments (confession_id, body, flags, created_at) VALUES (?,?,?,?)').run(confessionId, body, flags.join(', '), Date.now());
-  } else {
-    db.prepare('INSERT INTO confessions (body, category, flags, created_at) VALUES (?,?,?,?)').run(body, data.category, flags.join(', '), Date.now());
-  }
+  db.prepare("INSERT INTO comments (confession_id, body, flags, created_at, status) VALUES (?,?,?,?,'approved')").run(confessionId, body, flags.join(', '), Date.now());
+} else {
+  db.prepare("INSERT INTO confessions (body, category, flags, created_at, status) VALUES (?,?,?,?,'approved')").run(body, data.category, flags.join(', '), Date.now());
+}
   return json(req, res, 201, { ok: true, crisis });
 }
 
