@@ -49,7 +49,7 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
 </header>
 <main id="main">${body}</main>
 <footer>
-  <p>No accounts. No names. Every post is checked before it appears.</p>
+  <p>No accounts. No names. Posts appear automatically.</p>
   <p><a href="/guidelines">Rules &amp; privacy</a> · <a href="https://findahelpline.com" rel="noopener noreferrer" target="_blank">Need to talk to someone?</a></p>
 </footer>
 <a class="fab" href="/confess" aria-label="Write a confession">＋</a>
