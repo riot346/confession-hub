@@ -4,7 +4,7 @@ const PAGE = 12;
 
 const COUNTS = `
   (SELECT COUNT(*) FROM reactions r WHERE r.confession_id = c.id) AS rcount,
-  (SELECT COUNT(*) FROM comments m WHERE m.confession_id = c.id AND m.status='approved') AS ccount`;
+  (SELECT COUNT(*) FROM comments m WHERE m.confession_id = c.id) AS ccount`;
 
 function withReactions(rows) {
   if (!rows.length) return rows;
@@ -23,7 +23,7 @@ function feed({ sort = 'new', category = null, page = 1 } = {}) {
   const where = category ? 'AND c.category = ?' : '';
   const args = category ? [category] : [];
   const rows = db.prepare(
-    `SELECT c.*, ${COUNTS} FROM confessions c WHERE c.status='approved' ${where} ORDER BY ${order} LIMIT ? OFFSET ?`
+    `SELECT c.*, ${COUNTS} FROM confessions c WHERE 1=1 ${where} ORDER BY ${order} LIMIT ? OFFSET ?`
   ).all(...args, PAGE + 1, (page - 1) * PAGE);
   return { items: withReactions(rows.slice(0, PAGE)), hasMore: rows.length > PAGE };
 }
@@ -32,7 +32,7 @@ function feed({ sort = 'new', category = null, page = 1 } = {}) {
 function trending(limit = 5) {
   const now = Date.now();
   const rows = db.prepare(
-    `SELECT c.*, ${COUNTS} FROM confessions c WHERE c.status='approved' AND c.created_at > ?`
+    `SELECT c.*, ${COUNTS} FROM confessions c WHERE 1=1 AND c.created_at > ?`
   ).all(now - 7 * 864e5);
   const score = (r) => (r.rcount + 2 * r.ccount) / Math.pow((now - r.created_at) / 36e5 + 2, 1.2);
   return withReactions(rows.filter((r) => r.rcount + r.ccount > 0).sort((a, b) => score(b) - score(a)).slice(0, limit));
@@ -41,17 +41,17 @@ function trending(limit = 5) {
 function discussions(limit = 5) {
   return db.prepare(
     `SELECT c.id, c.body, c.category, COUNT(m.id) recent FROM confessions c
-     JOIN comments m ON m.confession_id = c.id AND m.status='approved' AND m.created_at > ?
-     WHERE c.status='approved' GROUP BY c.id ORDER BY recent DESC, MAX(m.created_at) DESC LIMIT ?`
+     JOIN comments m ON m.confession_id = c.id AND m.created_at > ?
+     WHERE 1=1 GROUP BY c.id ORDER BY recent DESC, MAX(m.created_at) DESC LIMIT ?`
   ).all(Date.now() - 3 * 864e5, limit);
 }
 
 function one(id) {
-  const row = db.prepare(`SELECT c.*, ${COUNTS} FROM confessions c WHERE c.id=? AND c.status='approved'`).get(id);
+  const row = db.prepare(`SELECT c.*, ${COUNTS} FROM confessions c WHERE c.id=?`).get(id);
   return row ? withReactions([row])[0] : null;
 }
 
 const commentsFor = (id) =>
-  db.prepare(`SELECT id, body, created_at FROM comments WHERE confession_id=? AND status='approved' ORDER BY created_at, id`).all(id);
+  db.prepare(`SELECT id, body, created_at FROM comments WHERE confession_id=? ORDER BY created_at, id`).all(id);
 
 module.exports = { feed, trending, discussions, one, commentsFor };

@@ -35,16 +35,10 @@ CREATE TABLE IF NOT EXISTS reactions (
   voter TEXT NOT NULL,
   PRIMARY KEY (confession_id, kind, voter)
 );
-CREATE TABLE IF NOT EXISTS reports (
-  target_type TEXT NOT NULL CHECK (target_type IN ('confession','comment')),
-  target_id INTEGER NOT NULL,
-  reason TEXT NOT NULL,
-  reporter TEXT NOT NULL,
-  created_at INTEGER NOT NULL,
-  PRIMARY KEY (target_type, target_id, reporter)
-);
 CREATE INDEX IF NOT EXISTS idx_conf_feed ON confessions(status, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_comm ON comments(confession_id, status);
+UPDATE confessions SET status='approved' WHERE status='pending';
+UPDATE comments SET status='approved' WHERE status='pending';
 `);
 
 module.exports = db;

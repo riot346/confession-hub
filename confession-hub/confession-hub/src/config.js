@@ -10,9 +10,5 @@ module.exports = {
     random: { name: 'Random Thoughts', icon: '💭', blurb: '2am ideas with nowhere else to go.' },
   },
   REACTIONS: { like: '❤️', laugh: '😂', wow: '😮', sad: '😢', fire: '🔥', hug: '🫂' },
-  REPORT_REASONS: {
-    personal: 'Shares personal information', harassment: 'Harassment or hate', threat: 'Threat or violence',
-    selfharm: 'Someone may be in danger', minor: 'Involves a child inappropriately', spam: 'Spam', other: 'Something else',
-  },
   LIMITS: { confessionMin: 20, confessionMax: 1000, commentMin: 2, commentMax: 300 },
 };
