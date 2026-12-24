@@ -22,12 +22,17 @@ test('posts and comments publish immediately with no moderator or report endpoin
   const page = async (url) => { const r = await fetch(base + url); return { status: r.status, text: await r.text() }; };
   const body = 'I secretly love <script>alert(1)</script> pineapple on pizza.';
 
-  assert.strictEqual((await post('/api/confessions', { body, category: 'unpopular' })).status, 201);
+  const created = await post('/api/confessions', { body, category: 'unpopular' });
+  assert.strictEqual(created.status, 201);
+  assert.ok(created.id && /^[a-f0-9]{64}$/.test(created.deleteToken), 'author receives a private deletion token');
   const home = (await page('/')).text;
   assert.ok(home.includes('pineapple') && !home.includes('<script>alert'), 'published immediately and escaped');
   assert.strictEqual((await page('/confession/1')).status, 200);
   assert.strictEqual((await post('/api/confessions/1/comments', { body: 'Honestly same here' })).status, 201);
   assert.ok((await page('/confession/1')).text.includes('Honestly same'));
+  assert.strictEqual((await post('/api/confessions/1/delete', { deleteToken: '0'.repeat(64) })).status, 403, 'wrong token cannot delete');
+  assert.strictEqual((await post('/api/confessions/1/delete', { deleteToken: created.deleteToken })).status, 200, 'author token can delete');
+  assert.strictEqual((await page('/confession/1')).status, 404, 'deleted confession is no longer public');
   assert.strictEqual((await post('/api/report', { type: 'confession', id: 1, reason: 'spam' })).status, 404);
   assert.strictEqual((await page('/admin')).status, 404);
   assert.strictEqual((await post('/api/admin/confession/1', { action: 'approve' })).status, 404);

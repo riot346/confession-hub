@@ -83,10 +83,12 @@ function submit(req, res, data, kind, confessionId) {
   if (!isComment && !Object.hasOwn(CATEGORIES, data.category)) return json(req, res, 400, { error: 'Pick a category.' });
   if (isComment) {
     db.prepare("INSERT INTO comments (confession_id, body, status, flags, created_at) VALUES (?,?, 'approved', '', ?)").run(confessionId, body, Date.now());
-  } else {
-    db.prepare("INSERT INTO confessions (body, category, status, flags, created_at) VALUES (?, ?, 'approved', '', ?)").run(body, data.category, Date.now());
+    return json(req, res, 201, { ok: true });
   }
-  return json(req, res, 201, { ok: true });
+  // The raw one-time owner token is returned to the author's browser; only its HMAC is stored.
+  const deleteToken = crypto.randomBytes(32).toString('hex');
+  const result = db.prepare("INSERT INTO confessions (body, category, status, flags, delete_token_hash, created_at) VALUES (?, ?, 'approved', '', ?, ?)").run(body, data.category, hmac(`delete:confession:${deleteToken}`), Date.now());
+  return json(req, res, 201, { ok: true, id: Number(result.lastInsertRowid), deleteToken });
 }
 
 async function publicApi(req, res, url) {
@@ -98,6 +100,18 @@ async function publicApi(req, res, url) {
     return submit(req, res, data, 'comment', +m[1]);
   }
   const token = typeof data.token === 'string' && /^[\w-]{16,64}$/.test(data.token) ? data.token : null;
+  if ((m = url.pathname.match(/^\/api\/confessions\/(\d+)\/delete$/))) {
+    const id = +m[1];
+    if (typeof data.deleteToken !== 'string' || !/^[a-f0-9]{64}$/.test(data.deleteToken)) return json(req, res, 400, { error: 'Invalid deletion code.' });
+    if (limited(req, 'delete', 20, 10)) return json(req, res, 429, { error: 'Too many deletion attempts. Try again later.' });
+    const row = db.prepare('SELECT delete_token_hash FROM confessions WHERE id=?').get(id);
+    const supplied = hmac(`delete:confession:${data.deleteToken}`);
+    const stored = row?.delete_token_hash || '';
+    const valid = stored.length === supplied.length && crypto.timingSafeEqual(Buffer.from(stored), Buffer.from(supplied));
+    if (!valid) return json(req, res, 403, { error: 'This deletion code does not match this confession.' });
+    db.prepare('DELETE FROM confessions WHERE id=?').run(id); // comments and reactions cascade automatically
+    return json(req, res, 200, { ok: true });
+  }
   if ((m = url.pathname.match(/^\/api\/confessions\/(\d+)\/react$/))) {
     const id = +m[1];
     if (!token || !Object.hasOwn(REACTIONS, data.kind)) return json(req, res, 400, { error: 'Bad request.' });

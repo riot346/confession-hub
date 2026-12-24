@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS confessions (
   status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','rejected')),
   flags TEXT NOT NULL DEFAULT '',
   is_sample INTEGER NOT NULL DEFAULT 0,
+  delete_token_hash TEXT,
   created_at INTEGER NOT NULL
 );
 CREATE TABLE IF NOT EXISTS comments (
@@ -37,8 +38,15 @@ CREATE TABLE IF NOT EXISTS reactions (
 );
 CREATE INDEX IF NOT EXISTS idx_conf_feed ON confessions(status, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_comm ON comments(confession_id, status);
+-- Add the owner-only deletion credential to existing databases without data loss.
+
 UPDATE confessions SET status='approved' WHERE status='pending';
 UPDATE comments SET status='approved' WHERE status='pending';
 `);
+
+const confessionColumns = db.prepare('PRAGMA table_info(confessions)').all();
+if (!confessionColumns.some((column) => column.name === 'delete_token_hash')) {
+  db.exec('ALTER TABLE confessions ADD COLUMN delete_token_hash TEXT');
+}
 
 module.exports = db;

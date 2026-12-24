@@ -8,7 +8,7 @@ Needs Node.js 22.13 or newer.
     node seed.js                                 # optional sample posts, labelled "Sample"
     node server.js
 
-Open http://localhost:3000. Posts and comments publish immediately; there is no admin or moderation page.
+Open http://localhost:3000. Posts and comments publish immediately; there is no admin or moderation page. Authors can delete their own confessions from the browser that submitted them.
 
 Windows PowerShell:
 
@@ -33,6 +33,7 @@ Serve it over HTTPS only. Back up the data folder regularly.
 ## Before launch
 - Add your samples or real posts, then run `node seed.js --remove` when you no longer need the samples.
 - All valid-length confessions and comments publish immediately. There is no content filter, report system, moderator, or admin queue. Rate limits and input escaping remain enabled.
+- Confession authors receive a private random deletion token, saved in that browser. The token is stored as an HMAC in the database; only the browser holding it can delete the confession. Clearing browser data or changing devices loses that ability. Deleting a confession also deletes its comments and reactions.
 - Publish a contact address on the rules page (`src/views.js`, `guidelinesPage`) for takedown requests.
 - Have someone check the data protection and age rules that apply to you.
 - Turn off or shorten IP logging at your host if you can.
