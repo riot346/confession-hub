@@ -31,7 +31,7 @@ ${noindex ? '<meta name="robots" content="noindex,nofollow">' : ''}
 <meta property="og:url" content="${esc(base + path)}">
 <meta property="og:image" content="${esc(base)}/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0c0b10">
+<meta name="theme-color" content="#f4f2e9">
 <link rel="icon" href="/icon.png">
 <link rel="preload" href="/fonts/lora.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="/style.css">

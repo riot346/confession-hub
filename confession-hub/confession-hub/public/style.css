@@ -115,3 +115,98 @@ dialog button{display:block;width:100%;background:#221f2b;border:0;border-radius
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 .delete-own{background:none;border:0;color:#ff8a9a;padding:.35rem 0;font-size:.85rem;cursor:pointer}.delete-own:disabled{opacity:.5;cursor:wait}
+
+
+/* Hyouka-inspired study-club atmosphere */
+:root{
+  --bg:#f4f2e9;
+  --panel:#fffef9;
+  --line:#d9dfd0;
+  --text:#303a32;
+  --muted:#788477;
+  --purple:#718b72;
+  --pink:#b99a54;
+  --c:var(--purple);
+  color-scheme:light;
+}
+body{
+  background:
+    radial-gradient(70rem 32rem at 50% -14rem,#e2eadb 0,transparent 72%),
+    linear-gradient(180deg,#f7f6ef 0%,#f1f2e9 100%);
+  color:var(--text);
+}
+a{color:#58745b}
+:focus-visible{outline-color:#9a8148}
+.top{
+  background:#f8f7f0ee;
+  border-bottom:1px solid var(--line);
+  box-shadow:0 3px 18px #394b3510;
+}
+.logo{color:#344337;letter-spacing:.08em}
+.logo span{
+  background:linear-gradient(90deg,#718b72,#b99a54);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.top nav a:not(.btn){color:#788477}
+.hero{padding:2rem 0 1.15rem}
+.hero h1{color:#354638}
+.hero em{color:#718b72;text-shadow:none}
+.hero p{color:#788477}
+.cats a{
+  background:#fffef9;border-color:#d9dfd0;color:#465448;
+}
+.cats a[aria-current]{
+  background:#718b72;color:#fff;border-color:#718b72;
+}
+.tabs{background:#f0f2e9;border-color:#d9dfd0}
+.tabs a{color:#788477}
+.tabs a[aria-current]{background:#dfe8dc;color:#344337}
+.fresh{color:#987b3e}
+.card,.panel{
+  background:#fffef9;border-color:#d9dfd0;
+  box-shadow:0 5px 22px #394b350a;
+}
+.card{border-top:3px solid var(--c)}
+.card:nth-child(3n+2),.card:nth-child(3n){background:#fffef9}
+.card:hover{box-shadow:0 10px 28px #526b4b18}
+.love,.secrets{--c:#718b72}
+.school{--c:#7798a0}
+.family{--c:#b99a54}
+.embarrassing{--c:#b98270}
+.unpopular{--c:#a87870}
+.random{--c:#7d9b8b}
+.chip{color:var(--c)}
+.body{color:#303a32}
+.react{
+  background:#f4f5ee;border-color:#d9dfd0;color:#465448;
+}
+.react[aria-pressed="true"]{
+  border-color:#718b72;background:#e6eee2;box-shadow:0 0 0 2px #718b7220;
+}
+.actions{border-top-color:#e5e8df}
+.actions a,.actions button{color:#788477}
+.btn{
+  background:linear-gradient(100deg,#718b72,#8ba083);
+  color:#fff!important;box-shadow:0 4px 16px #718b7230;
+}
+.btn.ghost{background:transparent;border-color:#cbd5c7;color:#536b54!important;box-shadow:none}
+.fab{background:linear-gradient(135deg,#718b72,#8ba083);box-shadow:0 6px 22px #718b7240}
+.pick span{border-color:#d9dfd0;background:#fffef9;color:#465448}
+.pick input:checked+span{border-color:#718b72;background:#e6eee2}
+.pick input:focus-visible+span{outline-color:#718b72}
+textarea,input[type=password]{
+  background:#fffef9;border-color:#d9dfd0;color:#303a32;
+}
+.tip{background:#eef2e9;color:#52634f}
+.help{border-color:#b99a54;background:#fbf8ed}
+.result.good{color:#4f7954}.result.bad{color:#a64f4f}
+.comment{border-bottom-color:#e5e8df}
+footer{color:#788477}
+#toast{background:#354638;color:#fff}
+dialog{background:#fffef9;color:#303a32;border-color:#d9dfd0}
+dialog button{background:#eef2e9;color:#354638}
+.delete-own{color:#a45d55}
+@media(prefers-reduced-motion:no-preference){
+  .card{transition:transform .22s ease,box-shadow .22s ease}
+  .btn,.cats a,.react{transition:background .2s ease,border-color .2s ease,transform .2s ease}
+}
