@@ -1,5 +1,5 @@
 'use strict';
-const { CATEGORIES, REACTIONS, LIMITS } = require('./config');
+const { CATEGORIES, REACTIONS, REPORT_REASONS, LIMITS } = require('./config');
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const clip = (s, n) => { const t = s.replace(/\s+/g, ' '); return t.length > n ? t.slice(0, n - 1).trimEnd() + '…' : t; };
@@ -49,7 +49,7 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
 </header>
 <main id="main">${body}</main>
 <footer>
-  <p>No accounts. No names. Posts appear immediately after submission.</p>
+  <p>No accounts. No names. Every post is checked before it appears.</p>
   <p><a href="/guidelines">Rules &amp; privacy</a> · <a href="https://findahelpline.com" rel="noopener noreferrer" target="_blank">Need to talk to someone?</a></p>
 </footer>
 <a class="fab" href="/confess" aria-label="Write a confession">＋</a>
@@ -77,6 +77,7 @@ function card(c, { full = false, index = 0 } = {}) {
   <div class="actions">
     <a href="/confession/${c.id}#comments">💬 ${c.ccount} ${c.ccount === 1 ? 'comment' : 'comments'}</a>
     <button class="share" data-text="${esc(clip(c.body, 110))}">↗ Share</button>
+    <button class="report" data-type="confession" data-id="${c.id}">⚑ Report</button>
   </div>
 </article>`;
 }
@@ -136,12 +137,12 @@ function confessionPage({ base, c, comments }) {
   ${card(c, { full: true })}
   <section id="comments" class="panel">
     <h2>Comments (${comments.length})</h2>
-    ${comments.map((m) => `<div class="comment"><p>${esc(m.body)}</p><small>Anonymous · ${ago(m.created_at)}</small></div>`).join('') || '<p class="muted">No comments yet. Say something kind.</p>'}
+    ${comments.map((m) => `<div class="comment"><p>${esc(m.body)}</p><small>Anonymous · ${ago(m.created_at)}</small> <button class="report" data-type="comment" data-id="${m.id}">⚑ Report</button></div>`).join('') || '<p class="muted">No comments yet. Say something kind.</p>'}
     <form id="commentForm" data-id="${c.id}">
       <label for="cbody">Add an anonymous comment</label>
       <textarea id="cbody" name="body" rows="3" minlength="${LIMITS.commentMin}" maxlength="${LIMITS.commentMax}" required></textarea>
       <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <div class="row"><small class="count">0/${LIMITS.commentMax}</small><button class="btn small">Post comment</button></div>
+      <div class="row"><small class="count">0/${LIMITS.commentMax}</small><button class="btn small">Send for review</button></div>
       <p class="result" role="status"></p>
     </form>
   </section>
@@ -160,7 +161,7 @@ function submitPage({ base }) {
   const body = `
 <div class="narrow">
   <h1>Confess anonymously</h1>
-  <p class="muted">No name, no email, no account. Your confession appears on the live feed immediately.</p>
+  <p class="muted">No name, no email, no account. A moderator reads it before it goes public.</p>
   <form id="confessForm" class="panel">
     <fieldset><legend>Pick a category</legend><div class="pick">${Object.entries(CATEGORIES).map(([k, v]) =>
       `<label><input type="radio" name="category" value="${k}" required><span>${v.icon} ${esc(v.name)}</span></label>`).join('')}</div></fieldset>
@@ -192,13 +193,13 @@ function guidelinesPage({ base }) {
   <h1>Rules &amp; privacy</h1>
   <h2>Rules</h2>
   <ul><li>No names or details that identify anyone.</li><li>No threats, harassment, hate or calls for violence.</li><li>No sexual content involving anyone under 18.</li><li>No spam, adverts or links.</li></ul>
-  <h2>Publishing</h2>
-  <p>Confessions and comments are published immediately. There is no moderator or review queue. Posts may be visible to anyone on the internet.</p>
+  <h2>Moderation</h2>
+  <p>An automatic filter checks each post, then a person approves it. Posts reported by several readers are hidden until reviewed.</p>
   <h2>Privacy</h2>
-  <p>We never ask who you are. Our database stores no name, email, IP address or device ID with your confession or comment. To count reactions once, your browser keeps a random token; we save only a scrambled value that differs for every post.</p>
+  <p>We never ask who you are. Our database stores no name, email, IP address or device ID with your confession or comment. To count reactions and reports once, your browser keeps a random token; we save only a scrambled value that differs for every post.</p>
   <p>Limits: the hosting company that runs this site may keep its own connection logs, and what you write can identify you. Don’t include details only you would know.</p>
   <h2>Removing a post</h2>
-  <p>This site has no moderator or removal queue. Do not publish anything you would need taken down later.</p>
+  <p>Use ⚑ Report on the post and a moderator will review it.</p>
   <h2>If you’re struggling</h2>
   <p>This site is not a crisis service. If you or someone else is in immediate danger, call your local emergency number (112 in Nigeria). Free, confidential support lines by country are listed at <a href="https://findahelpline.com" rel="noopener noreferrer" target="_blank">findahelpline.com</a>.</p>
 </div>`;
@@ -208,6 +209,9 @@ function guidelinesPage({ base }) {
 const notFound = ({ base }) => layout({ base, path: '/404', noindex: true, title: 'Not found | Confession Hub',
   body: '<div class="narrow panel empty"><h1>This secret is gone</h1><p>It may have been removed, or it never existed.</p><a class="btn" href="/">Back to the feed</a></div>' });
 
+const adminPage = ({ base }) => layout({ base, path: '/admin', noindex: true, title: 'Moderation | Confession Hub', script: '/admin.js',
+  body: `<div class="narrow"><h1>Moderation</h1>
+<form id="login" class="panel"><label for="pw">Moderator password</label><input id="pw" type="password" autocomplete="current-password" required><button class="btn">Open queue</button><p class="result" role="status"></p></form>
+<div id="queue"></div></div>` });
 
-
-module.exports = { feedPage, confessionPage, submitPage, trendingPage, guidelinesPage, notFound, esc };
+module.exports = { feedPage, confessionPage, submitPage, trendingPage, guidelinesPage, notFound, adminPage, esc };
