@@ -12,12 +12,6 @@ if (!token) {
   store.set('ch-token', token);
 }
 
-function ownedConfessions() {
-  try { const value = JSON.parse(store.get('ch-owned-confessions') || '{}'); return value && typeof value === 'object' ? value : {}; }
-  catch { return {}; }
-}
-function saveOwnedConfessions(value) { store.set('ch-owned-confessions', JSON.stringify(value)); }
-
 async function post(url, data) {
   try {
     const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
@@ -70,31 +64,14 @@ $$('.react').forEach((b) => {
   };
 });
 
-// Only this browser, holding the private deletion token, gets a delete control.
-function addOwnDeleteControls() {
-  const owned = ownedConfessions();
-  for (const card of $$('.card[data-id]')) {
-    const id = card.dataset.id;
-    if (!owned[id] || $('.delete-own', card)) continue;
-    const b = document.createElement('button');
-    b.className = 'delete-own';
-    b.type = 'button';
-    b.textContent = 'Delete my confession';
-    b.onclick = async () => {
-      if (!window.confirm('Delete this confession permanently? Its comments and reactions will also be deleted.')) return;
-      b.disabled = true;
-      const r = await post(`/api/confessions/${id}/delete`, { deleteToken: owned[id] });
-      b.disabled = false;
-      if (!r.ok) return toast(r.error || 'Could not delete this confession.');
-      delete owned[id];
-      saveOwnedConfessions(owned);
-      $$(`.card[data-id=\"${id}\"]`).forEach((node) => node.remove());
-      toast('Your confession has been deleted.');
-    };
-    $('.actions', card)?.append(b);
-  }
-}
-addOwnDeleteControls();
+// Report
+const REASONS = { personal: 'Shares personal information', harassment: 'Harassment or hate', threat: 'Threat or violence', selfharm: 'Someone may be in danger', minor: 'Involves a child inappropriately', spam: 'Spam', other: 'Something else' };
+$$('.report').forEach((b) => {
+  b.onclick = () => sheet('Why are you reporting this?', Object.entries(REASONS).map(([reason, label]) => [label, async () => {
+    const r = await post('/api/report', { type: b.dataset.type, id: Number(b.dataset.id), reason, token });
+    toast(r.ok ? 'Thank you. A moderator will look at it.' : r.error);
+  }]));
+});
 
 // Sharing
 function wrap(ctx, text, width) {
@@ -174,28 +151,14 @@ function wireForm(form, url, success) {
     if (r.crisis) {
       const help = document.createElement('div');
       help.className = 'help';
-      help.innerHTML = '<strong>You don’t have to carry this alone.</strong> This site can’t reply to you. If you might be in danger, call your local emergency number (112 in Nigeria) or tell someone near you now. Free, confidential support: <a href="https://findahelpline.com" target="_blank" rel="noopener noreferrer">findahelpline.com</a>';
+      help.innerHTML = '<strong>You don’t have to carry this alone.</strong> A moderator may take a while, and this site can’t reply to you. If you might be in danger, call your local emergency number (112 in Nigeria) or tell someone near you now. Free, confidential support: <a href="https://findahelpline.com" target="_blank" rel="noopener noreferrer">findahelpline.com</a>';
       out.append(help);
     }
-    if (r.ok) {
-      if (form.id === 'confessForm' && r.id && r.deleteToken) {
-        const owned = ownedConfessions();
-        owned[String(r.id)] = r.deleteToken;
-        saveOwnedConfessions(owned);
-        const link = document.createElement('a');
-        link.href = `/confession/${r.id}`;
-        link.textContent = ' View your confession';
-        out.append(link);
-        const note = document.createElement('small');
-        note.textContent = ' Keep this browser data to retain the ability to delete it later.';
-        out.append(note);
-      }
-      form.reset(); update();
-    }
+    if (r.ok) { form.reset(); update(); }
   };
 }
-wireForm($('#confessForm'), () => '/api/confessions', 'Published! Your confession is now live.');
-wireForm($('#commentForm'), (f) => `/api/confessions/${f.dataset.id}/comments`, 'Published! Your comment is now live.');
+wireForm($('#confessForm'), () => '/api/confessions', 'Sent! It will appear in the feed once a moderator approves it.');
+wireForm($('#commentForm'), (f) => `/api/confessions/${f.dataset.id}/comments`, 'Sent! Your comment will appear after review.');
 
 // "New since your last visit"
 const fresh = $('#fresh');
