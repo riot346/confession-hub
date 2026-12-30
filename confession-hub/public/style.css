@@ -63,7 +63,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .react[aria-pressed="true"]{border-color:var(--pink);background:#3a1731;box-shadow:0 0 12px #ff3fb455}
 .react.pop{animation:pop .4s}
 .actions{display:flex;justify-content:space-between;margin-top:.7rem;border-top:1px solid var(--line);padding-top:.5rem;font-size:.85rem}
-.actions a,.actions button{background:none;border:0;color:var(--muted);padding:.35rem 0;font-size:.85rem}
+.actions a,.actions button,.comment .report{background:none;border:0;color:var(--muted);padding:.35rem 0;font-size:.85rem}
 
 aside{display:grid;gap:.9rem}
 aside ol{margin:0;padding-left:1.2rem}
@@ -113,98 +113,3 @@ dialog button{display:block;width:100%;background:#221f2b;border:0;border-radius
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes pop{40%{transform:scale(1.3)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-
-.delete-own{background:none;border:0;color:#ff8a9a;padding:.35rem 0;font-size:.85rem;cursor:pointer}.delete-own:disabled{opacity:.5;cursor:wait}
-
-
-/* Hyouka-inspired redesign: quiet library tones, warm paper and restrained botanical accents. */
-:root{
-  --bg:#e9e6d9;--panel:#f7f5ed;--line:#d5d1c3;--text:#27312f;--muted:#727b73;
-  --purple:#557b78;--pink:#b77955;--c:#557b78;color-scheme:light;
-}
-body{
-  background:
-    radial-gradient(55rem 28rem at 50% -14rem,#d3e0d6 0,transparent 72%),
-    linear-gradient(180deg,#efede4 0%,var(--bg) 48%,#e4e1d5 100%);
-  color:var(--text);
-}
-a{color:#476d6a}
-:focus-visible{outline-color:#bd805b}
-.top{
-  background:#f5f3ebed;border-bottom:1px solid #d8d5c9;
-  box-shadow:0 3px 18px #34413b0a;
-}
-.logo{color:#283632;letter-spacing:.12em}
-.logo span{
-  background:linear-gradient(90deg,#547d79,#b77d58);
-  -webkit-background-clip:text;background-clip:text;color:transparent
-}
-.top nav a:not(.btn){color:#68746d}
-.hero{
-  position:relative;isolation:isolate;overflow:hidden;text-align:left;
-  min-height:clamp(18rem,36vw,25rem);display:flex;flex-direction:column;
-  justify-content:center;align-items:flex-start;gap:.35rem;
-  padding:clamp(1.5rem,5vw,3.5rem);
-  border:1px solid #c9d0c3;border-radius:22px;margin:.35rem 0 1rem;
-  background:
-    linear-gradient(90deg,rgba(24,39,36,.84) 0%,rgba(31,48,43,.69) 48%,rgba(31,48,43,.12) 100%),
-    url("https://www.kyotoanimation.co.jp/img/works/key_visual/hyouka.jpg") center 42%/cover no-repeat;
-  box-shadow:0 14px 40px #34413b18;
-}
-.hero h1{position:relative;color:#fff;max-width:38rem;font-size:clamp(2rem,5vw,3.35rem);text-wrap:balance}
-.hero em{color:#e7c39f;text-shadow:none}
-.hero p{position:relative;color:#f0eee5;max-width:34rem;margin:0;font-size:1rem}
-.cats{padding:.75rem 0 1rem}
-.cats a{
-  background:#f7f5ed;border-color:#d4d1c4;color:#45544e;
-  box-shadow:0 2px 8px #34413b08
-}
-.cats a[aria-current]{
-  background:#557b78;color:#fff;border-color:#557b78
-}
-.tabs{background:#eeece3;border-color:#d6d2c6}
-.tabs a{color:#68746d}
-.tabs a[aria-current]{background:#dce5dc;color:#31443f}
-.card,.panel{
-  background:#f8f6ef;border:1px solid #d8d5c9;border-radius:16px;
-  box-shadow:0 5px 20px #34413b0a
-}
-.card{border-top:3px solid var(--c);animation:rise .35s ease both}
-.card:nth-child(3n+2),.card:nth-child(3n){background:#f8f6ef}
-.card:hover{transform:translateY(-2px);box-shadow:0 10px 26px #34413b18}
-.love{--c:#bd806e}.school{--c:#7297a2}.family{--c:#b78a58}.embarrassing{--c:#bd806e}.secrets{--c:#718a83}.unpopular{--c:#b77955}.random{--c:#78958a}
-.body{color:#303a36}
-.react{background:#eeece4;border-color:#d8d5c9;color:#48564f}
-.react[aria-pressed="true"]{border-color:#b77955;background:#f1e4d9;box-shadow:0 0 0 2px #b7795518}
-.actions{border-color:#e0ddd2}
-.actions a,.actions button{color:#69756e}
-.btn{
-  background:linear-gradient(100deg,#557b78,#71918a);color:#fff!important;
-  box-shadow:0 4px 14px #557b7828
-}
-.btn.ghost{background:transparent;border:1px solid #b9c5ba;color:#48645e!important;box-shadow:none}
-.fab{background:linear-gradient(135deg,#557b78,#71918a);box-shadow:0 6px 22px #557b7844}
-textarea,input[type=password]{
-  background:#fffefa;border:1px solid #d3d0c4;color:#27312f
-}
-.pick span{border-color:#d5d1c3;color:#45544e}
-.pick input:checked+span{border-color:#557b78;background:#e1e9df}
-.tip{background:#e8eee5;color:#465b50}
-.result.good{color:#367b5b}.result.bad{color:#a64f4f}
-.help{border-color:#78958a;background:#eef1e9}
-#toast{background:#293b36;color:#fff}
-dialog{background:#f7f5ed;color:#27312f;border-color:#d5d1c3}
-dialog button{background:#eceae1;color:#35423c}
-footer{color:#788078}
-.art-credit{font-size:.75rem;color:#858b80}
-.art-credit a{color:#637e77}
-.delete-own{color:#a65d52}
-@media(max-width:600px){
-  .hero{min-height:17rem;background-position:54% center;padding:1.35rem}
-  .hero h1{max-width:19rem}
-  .top{padding:.65rem .8rem}
-  .top nav{gap:.55rem;font-size:.82rem}
-  main{padding:.8rem}
-  .card,.panel{padding:.9rem}
-}
-@media(prefers-reduced-motion:reduce){.card{animation:none}}
