@@ -40,7 +40,7 @@ function limited(req, action, max, minutes) {
 
 const SECURITY = {
 'Content-Security-Policy': "default-src 'self'; script-src 'self' https://bicea.org/ https://afders.org/ 'sha256-wNwz+Y9w5l4/vg5h+UwbZ+3IDePtGf7vhmhX//7evhk=' 'sha256-d+VYdko5dS1buM5jc5TVtUzONx/xnXA2DAyjEZtp1oU='; img-src 'self' data: blob: https://www.kyotoanimation.co.jp/; style-src 'self' 'unsafe-inline'; frame-src 'self' https://bicea.org/ https://%2A.bicea.org/; connect-src 'self' https://bicea.org/ https://%2A.bicea.org/; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
-----
+'X-Content-Type-Options': 'nosniff',
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
